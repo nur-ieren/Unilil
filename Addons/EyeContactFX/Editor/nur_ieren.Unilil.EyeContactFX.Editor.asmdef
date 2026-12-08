@@ -1,0 +1,24 @@
+{
+  "name": "nur_ieren.Unilil.EyeContactFX.Editor",
+  "rootNamespace": "nur_ieren.Unilil.Addons.EyeContactFX",
+  "references": [
+    "nur_ieren.Unilil.Editor",
+    "nur_ieren.Unilil.Runtime",
+    "AtelierKafka.ShaderComposer.Editor",
+    "AtelierKafka.EyeContactFX.Editor",
+    "AtelierKafka.EyeContactFX.Runtime",
+    "VRC.SDKBase",
+    "nadena.dev.ndmf"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

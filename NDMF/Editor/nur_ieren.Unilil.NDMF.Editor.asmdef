@@ -1,0 +1,28 @@
+{
+  "name": "nur_ieren.Unilil.NDMF.Editor",
+  "rootNamespace": "nur_ieren.Unilil.NDMF",
+  "references": [
+    "nur_ieren.Unilil.Editor",
+    "nur_ieren.Unilil.Runtime",
+    "nadena.dev.ndmf"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "UNILIL_NDMF"
+  ],
+  "versionDefines": [
+    {
+      "name": "nadena.dev.ndmf",
+      "expression": "1.7.0",
+      "define": "UNILIL_NDMF"
+    }
+  ],
+  "noEngineReferences": false
+}

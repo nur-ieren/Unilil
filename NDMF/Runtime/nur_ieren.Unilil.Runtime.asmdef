@@ -1,0 +1,22 @@
+{
+  "name": "nur_ieren.Unilil.Runtime",
+  "rootNamespace": "nur_ieren.Unilil",
+  "references": [
+    "nadena.dev.ndmf.runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "define": "UNILIL_NDMF_RUNTIME",
+      "expression": "1.7.2",
+      "name": "nadena.dev.ndmf"
+    }
+  ],
+  "noEngineReferences": false
+}
