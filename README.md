@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-A Unity tool that extends avatar gimmick animations associated with lilToon-family shader materials.
+A Unity tool that enables avatar gimmicks associated with lilToon materials to also be used with lilToon-related materials.
 
 ## Overview
 
