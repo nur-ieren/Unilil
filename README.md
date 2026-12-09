@@ -1,6 +1,6 @@
 # Unilil
 
-[Japanese](README.ja.md)
+[日本語](README.ja.md)
 
 A Unity tool that extends avatar gimmick animations associated with lilToon-family shader materials.
 
