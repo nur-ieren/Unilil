@@ -151,62 +151,84 @@ namespace nur_ieren.Unilil
             Undo.SetCurrentGroupName("nur_ieren Unilil: Convert");
             int undoGroup = Undo.GetCurrentGroup();
 
-            // まず元のControllerへ戻す。以降で生成物を削除しても、参照が空にならない
-            foreach (var slot in slots)
+            // 割り当てを変更したスロットを記録し、途中で失敗したら元の参照へ戻す
+            var assignedSlots = new List<ControllerSlot>();
+            void AssignTracked(ControllerSlot slot, RuntimeAnimatorController controller)
             {
-                if (slot.original != null && slot.current != slot.original) slot.assign(slot.original);
+                slot.assign(controller);
+                if (!assignedSlots.Contains(slot)) assignedSlots.Add(slot);
             }
 
-            bool anyChanged = changedClips.Count > 0;
-            if (!PrepareOutputFolder(outDir, anyChanged))
+            try
             {
-                Undo.CollapseUndoOperations(undoGroup);
-                Notify("既存フォルダが生成物ではないため中止しました（manifestがありません）:\n" + outDir);
-                return;
-            }
-
-            if (!anyChanged)
-            {
-                Undo.CollapseUndoOperations(undoGroup);
-                Debug.Log(reportBody);
-                Notify("変換が必要なバインディングはありませんでした。元のControllerを参照しています。");
-                return;
-            }
-
-            var manifest = new GeneratedAssetManifest
-            {
-                sourceRoot = root.name,
-                generatedAt = DateTime.Now.ToString("s")
-            };
-
-            var clipMap = new Dictionary<AnimationClip, AnimationClip>();
-            foreach (var clip in changedClips)
-            {
-                clipMap[clip] = WriteClip(plans[clip], outDir, manifest);
-            }
-
-            var controllerMap = new Dictionary<AnimatorController, AnimatorController>();
-            foreach (var original in needCopy)
-            {
-                var copy = CopyController(original, outDir, clipMap, manifest);
-                if (copy != null) controllerMap[original] = copy;
-                else Debug.LogWarning("[nur_ieren] Controllerの複製に失敗: " + original.name);
-            }
-
-            // 4. 生成したControllerをシーンに割り当てる
-            foreach (var slot in slots)
-            {
-                if (slot.original != null && controllerMap.TryGetValue(slot.original, out var copy))
+                // まず元のControllerへ戻す。以降で生成物を削除しても、参照が空にならない
+                foreach (var slot in slots)
                 {
-                    slot.assign(copy);
+                    if (slot.original != null && slot.current != slot.original) AssignTracked(slot, slot.original);
                 }
+
+                bool anyChanged = changedClips.Count > 0;
+                var prepareError = PrepareOutputFolder(outDir, anyChanged, root.name);
+                if (prepareError != null)
+                {
+                    Undo.CollapseUndoOperations(undoGroup);
+                    Notify(prepareError + "\n" + outDir);
+                    return;
+                }
+
+                if (!anyChanged)
+                {
+                    Undo.CollapseUndoOperations(undoGroup);
+                    Debug.Log(reportBody);
+                    Notify("変換が必要なバインディングはありませんでした。元のControllerを参照しています。");
+                    return;
+                }
+
+                var manifest = new GeneratedAssetManifest
+                {
+                    sourceRoot = root.name,
+                    generatedAt = DateTime.Now.ToString("s")
+                };
+
+                var clipMap = new Dictionary<AnimationClip, AnimationClip>();
+                foreach (var clip in changedClips)
+                {
+                    clipMap[clip] = WriteClip(plans[clip], outDir, manifest);
+                }
+
+                var controllerMap = new Dictionary<AnimatorController, AnimatorController>();
+                foreach (var original in needCopy)
+                {
+                    var copy = CopyController(original, outDir, clipMap, manifest);
+                    if (copy != null) controllerMap[original] = copy;
+                    else Debug.LogWarning("[nur_ieren] Controllerの複製に失敗: " + original.name);
+                }
+
+                // 4. 生成したControllerをシーンに割り当てる
+                foreach (var slot in slots)
+                {
+                    if (slot.original != null && controllerMap.TryGetValue(slot.original, out var copy))
+                    {
+                        AssignTracked(slot, copy);
+                    }
+                }
+
+                manifest.Write(outDir);
+                File.WriteAllText(AssetFolderUtility.ToFullPath(outDir + "/Report.md"), reportBody, Encoding.UTF8);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+            catch
+            {
+                // 生成Controllerの割り当て後・manifest書き込み前に失敗しても、元の参照へ戻す
+                foreach (var slot in assignedSlots)
+                {
+                    if (slot.original != null) slot.assign(slot.original);
+                }
+                Undo.CollapseUndoOperations(undoGroup);
+                throw;
             }
             Undo.CollapseUndoOperations(undoGroup);
-
-            manifest.Write(outDir);
-            File.WriteAllText(AssetFolderUtility.ToFullPath(outDir + "/Report.md"), reportBody, Encoding.UTF8);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
 
             Debug.Log(reportBody);
             Notify(summary + "\n\n出力先: " + outDir + "\n詳細はConsoleとReport.mdを確認してください。");
@@ -497,12 +519,21 @@ namespace nur_ieren.Unilil
 
         // ---------------------------------------------------------------- 生成
 
-        static bool PrepareOutputFolder(string outDir, bool createSubFolders)
+        // 成功したらnull、失敗したら理由のメッセージを返す
+        static string PrepareOutputFolder(string outDir, bool createSubFolders, string sourceRootName)
         {
             if (AssetDatabase.IsValidFolder(outDir))
             {
+                var existing = GeneratedAssetManifest.Read(outDir);
+
                 // manifestの無いフォルダ（手動で作ったもの）は消さない
-                if (GeneratedAssetManifest.Read(outDir) == null) return false;
+                if (existing == null) return "既存フォルダが生成物ではないため中止しました（manifestがありません）:";
+
+                // 同名アバター等で生成先が衝突した場合、別アバターの生成物を消さない
+                if (existing.sourceRoot != sourceRootName)
+                {
+                    return "既存フォルダは別のアバター（" + existing.sourceRoot + "）の生成物のため中止しました:";
+                }
 
                 AssetDatabase.DeleteAsset(outDir);
                 var full = AssetFolderUtility.ToFullPath(outDir);
@@ -518,7 +549,7 @@ namespace nur_ieren.Unilil
                 AssetFolderUtility.EnsureFolder(outDir + "/Clips");
                 AssetFolderUtility.EnsureFolder(outDir + "/Controllers");
             }
-            return true;
+            return null;
         }
 
         static AnimationClip WriteClip(ClipPlan plan, string outDir, GeneratedAssetManifest manifest)

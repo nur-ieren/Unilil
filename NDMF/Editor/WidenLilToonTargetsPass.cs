@@ -179,17 +179,40 @@ namespace nur_ieren.Unilil.NDMF
 
             // 6. 適用（reportOnlyなら何もしない）
             bool apply = !settings.reportOnly;
+            var applied = new List<Addition>();
+            var failed = new List<Addition>();
             if (apply)
             {
-                foreach (var a in additions)
+                // クリップ単位で適用し、失敗したクリップは追加済み分を取り消して他のクリップを続ける。
+                // 対象はビルド用に複製されたクリップ（VirtualClip）だけなので、取り消しも複製側に閉じる。
+                foreach (var group in additions.GroupBy(a => a.clip))
                 {
-                    a.clip.SetFloatCurve(a.binding, CopyCurve(a.curve));
+                    var appliedToClip = new List<Addition>();
+                    try
+                    {
+                        foreach (var a in group)
+                        {
+                            a.clip.SetFloatCurve(a.binding, CopyCurve(a.curve));
+                            appliedToClip.Add(a);
+                        }
+                        applied.AddRange(appliedToClip);
+                    }
+                    catch (Exception e)
+                    {
+                        foreach (var a in appliedToClip)
+                        {
+                            try { a.clip.SetFloatCurve(a.binding, null); }
+                            catch { /* 取り消し自体が失敗しても、他のクリップの処理は続ける */ }
+                        }
+                        failed.AddRange(group);
+                        notes.Add("[失敗] " + group.Key.Name + " : 適用中にエラー（" + e.Message + "）。このクリップへの追加は取り消しました");
+                    }
                 }
             }
 
             log.AppendLine("モード: " + (apply ? "適用" : "レポートのみ（クリップは変更していません）"));
-            log.AppendLine("クリップ数: " + clips.Count + " / 拡張元バインディング: " + sourceBindings + " / " + (apply ? "追加" : "追加予定") + ": " + additions.Count);
-            foreach (var a in additions)
+            log.AppendLine("クリップ数: " + clips.Count + " / 拡張元バインディング: " + sourceBindings + " / " + (apply ? "追加" : "追加予定") + ": " + (apply ? applied.Count : additions.Count) + (failed.Count > 0 ? " / 失敗: " + failed.Count : ""));
+            foreach (var a in (apply ? applied : additions))
             {
                 log.AppendLine("[" + (apply ? "追加" : "追加予定") + "] " + a.clip.Name + " : " + a.sourcePath + " -> " + a.binding.path + " / " + a.binding.propertyName);
             }

@@ -33,14 +33,14 @@ A Unity tool that enables avatar gimmicks associated with lilToon materials to a
 
 1. Copy the files in this repository to `Assets/nur_ieren/Unilil` in your Unity project.
 2. Install lilToon in the project.
-3. Install NDMF if you use the build-time integration.
+3. Install NDMF 1.7.2 or later. NDMF is required: without it, the project will not compile. On NDMF older than 1.7.2, the VRChat SDK may warn that `Unilil Widen lilToon Targets` will be removed; do not use the SDK's Auto Fix for that warning, as it deletes the settings component and disables Unilil.
 
 ## Usage
 
 ### Expand gimmicks during the build
 
 1. Select the avatar root in the Hierarchy.
-2. Choose `nur_ieren > Unilil > Add Unilil to Selected Avatar` to add the settings component to the avatar.
+2. Choose `nur_ieren > Unilil > Add Unilil to Selected Avatar` to add the settings component to the avatar. You can also create the settings prefab on its own from `nur_ieren > Unilil > Create Unilil Prefab`.
 3. Adjust the component settings if necessary.
 4. Build the avatar. Animation bindings are copied from lilToon base sources to derived-shader targets.
 
@@ -57,9 +57,9 @@ Generated assets are saved under `Assets/nur_ieren/Unilil/Generated/<avatar name
 
 ### Unilil Widen lilToon Targets
 
-- **Support Tools** — Integrates lilToon-specific tools and derived materials during the build.
-- **Report Only** — Reports to the Console without modifying clips.
-- **Include Base lilToon** — Includes base lilToon Materials in the expansion targets.
+- **Support Tools** — Integrates lilToon-specific tools and derived materials during the build. (Default: ON)
+- **Report Only** — Reports to the Console without modifying clips. (Default: ON — turn it OFF to actually apply the expansion during the build.)
+- **Include Base lilToon** — Includes base lilToon Materials in the expansion targets. (Default: OFF)
 - **Exclude Source Objects** — Excludes Renderers below specified objects from being source targets.
 - **Exclude Renderers** — Excludes specified Renderers from expansion targets.
 - **Exclude Materials** — Excludes Renderers containing specified Materials.

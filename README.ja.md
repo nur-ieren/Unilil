@@ -33,14 +33,14 @@ Unityで、lilToonマテリアルに関連するアバターギミックをlilto
 
 1. このリポジトリのファイルをUnityプロジェクト内の `Assets/nur_ieren/Unilil` に配置してください。
 2. lilToonをプロジェクトに導入します。
-3. NDMF連携を使う場合は、NDMFが導入されていることを確認してください。
+3. NDMF 1.7.2以降を導入してください。NDMFは必須で、無いとコンパイルできません。1.7.2未満ではVRChat SDKが `Unilil Widen lilToon Targets` の削除警告を出す場合があります。その警告にSDKのAuto Fixを使うと設定コンポーネントが消えてUnililが無効になるため、使わないでください。
 
 ## 使い方
 
 ### ビルド時にギミックを拡張する
 
 1. Hierarchyでアバターのルートを選択します。
-2. `nur_ieren > Unilil > Add Unilil to Selected Avatar` を選び、設定コンポーネントをアバターへ追加します。
+2. `nur_ieren > Unilil > Add Unilil to Selected Avatar` を選び、設定コンポーネントをアバターへ追加します。設定コンポーネント入りのPrefabだけを `nur_ieren > Unilil > Create Unilil Prefab` から生成することもできます。
 3. 必要に応じて、コンポーネントの設定を調整します。
 4. アバターをビルドすると、lilToon本体を拡張元として派生シェーダーへアニメーションバインディングがコピーされます。
 
@@ -57,9 +57,9 @@ Unityで、lilToonマテリアルに関連するアバターギミックをlilto
 
 ### Unilil Widen lilToon Targets
 
-- **Support Tools** — lilToon専用ツールの設定と派生マテリアルをビルド時に連携します。
-- **Report Only** — ONの場合、クリップを変更せずConsoleにレポートだけを出力します。
-- **Include Base lilToon** — 派生シェーダーだけでなく、lilToon本体のマテリアルも拡張先に含めます。
+- **Support Tools** — lilToon専用ツールの設定と派生マテリアルをビルド時に連携します。（既定：ON）
+- **Report Only** — ONの場合、クリップを変更せずConsoleにレポートだけを出力します。（既定：ON。ビルド時に実際に展開を適用するにはOFFにしてください）
+- **Include Base lilToon** — 派生シェーダーだけでなく、lilToon本体のマテリアルも拡張先に含めます。（既定：OFF）
 - **Exclude Source Objects** — 指定オブジェクト配下のRendererを拡張元から除外します。
 - **Exclude Renderers** — 指定したRendererを拡張先から除外します。
 - **Exclude Materials** — 指定マテリアルを含むRendererを拡張先から除外します。

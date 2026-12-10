@@ -18,7 +18,27 @@
   "overrideReferences": false,
   "precompiledReferences": [],
   "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
+  "defineConstraints": [
+    "UNILIL_EYECONTACTFX",
+    "UNILIL_VRCSDK",
+    "UNILIL_NDMF"
+  ],
+  "versionDefines": [
+    {
+      "name": "jp.atelierkafka.eyecontactfx",
+      "expression": "0.0.0",
+      "define": "UNILIL_EYECONTACTFX"
+    },
+    {
+      "name": "com.vrchat.base",
+      "expression": "0.0.0",
+      "define": "UNILIL_VRCSDK"
+    },
+    {
+      "name": "nadena.dev.ndmf",
+      "expression": "1.7.0",
+      "define": "UNILIL_NDMF"
+    }
+  ],
   "noEngineReferences": false
 }
