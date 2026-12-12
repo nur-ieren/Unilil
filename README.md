@@ -1,5 +1,9 @@
 # Unilil
 
+> [!IMPORTANT]
+> This repository is under development and is not yet complete.
+> Use it at your own risk.
+
 [日本語](README.ja.md)
 
 A Unity tool that enables avatar gimmicks associated with lilToon materials to also be used with lilToon-related materials.
